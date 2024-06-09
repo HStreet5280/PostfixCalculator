@@ -1,40 +1,46 @@
 package calculator;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+/**
+ * Main class to demonstrate the functionality of the PostfixCalculator.
+ */
 public class Main {
 
     public static void main(String[] args) {
         PostfixCalculator calculator = new PostfixCalculator();
 
-        // Example 1: Valid Expression
-        String expression1 = "5 3 2 * +"; // Infix Representation: 5 + (3 * 2)
-        try {
-            System.out.println("Result 1: " + calculator.evaluatePostfix(expression1)); // Output should be 11
-        } catch (InvalidPostfixExpressionException e) {
-            System.err.println(e.getMessage());
-        }
+        // Evaluate expressions from the text file
+        evaluateExpressionsFromFile("C:\\Users\\stree\\eclipse-workspace\\csc400Mod4\\PostfixExpressions.txt", calculator);
+    }
 
-        // Example 2: Valid Expression
-        String expression2 = "8 4 2 / -"; // Infix Representation: 8 - (4 / 2)
-        try {
-            System.out.println("Result 2: " + calculator.evaluatePostfix(expression2)); // Output should be 6
-        } catch (InvalidPostfixExpressionException e) {
-            System.err.println(e.getMessage());
-        }
-
-        // Example 3: Valid Expression
-        String expression3 = "9 3 * 2 7 / +"; // Infix Representation: (9 * 3) + (2 / 7)
-        try {
-            System.out.println("Result 3: " + calculator.evaluatePostfix(expression3)); // Output should be 27
-        } catch (InvalidPostfixExpressionException e) {
-            System.err.println(e.getMessage());
-        }
-
-        // Example 4: Invalid Expression
-        String expression4 = "6 3 + 4"; // Missing operand
-        try {
-            System.out.println("Result 4: " + calculator.evaluatePostfix(expression4)); // Should print an error message
-        } catch (InvalidPostfixExpressionException e) {
-            System.err.println(e.getMessage());
+    /**
+     * Reads expressions from a text file, evaluates each expression, and prints the result.
+     *
+     * @param filename   The name of the text file containing postfix expressions.
+     * @param calculator The PostfixCalculator object used to evaluate expressions.
+     */
+    public static void evaluateExpressionsFromFile(String filename, PostfixCalculator calculator) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            String line;
+            int lineNumber = 1;
+            // Read each line from the file
+            while ((line = reader.readLine()) != null) {
+                try {
+                    // Trim leading and trailing whitespace, then evaluate the expression
+                    int result = calculator.evaluatePostfix(line.trim());
+                    System.out.println("Result of expression " + lineNumber + ": " + result);
+                } catch (InvalidPostfixExpressionException e) {
+                    // Print an error message if an exception occurs during evaluation
+                    System.err.println("Error in expression " + lineNumber + ": " + e.getMessage());
+                }
+                lineNumber++;
+            }
+        } catch (IOException e) {
+            // Print an error message if there's an error reading the file
+            System.err.println("Error reading file: " + e.getMessage());
         }
     }
 }
